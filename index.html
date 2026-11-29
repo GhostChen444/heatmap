@@ -75,6 +75,16 @@ td input{width:84px;font-family:var(--mono)}
 .neg,.err{color:var(--dn)}.neg{text-shadow:0 0 14px rgba(255,77,106,.4)}
 .sc{overflow-x:auto}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:6px}
+
+.lk{display:inline-block;font:500 .72rem var(--mono);padding:2px 10px;margin:3px 5px 3px 0;border:1px solid var(--ln);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--rs);transition:.2s}
+.lk:hover{border-color:var(--ac);color:var(--ac)}
+button.ed{font:inherit;background:none;border:1px solid var(--ln);border-radius:7px;color:var(--mu);padding:0 7px;margin-left:6px;cursor:pointer}
+button.ed:hover{color:var(--ac);border-color:var(--ac)}
+button.b:disabled{opacity:.55;cursor:wait;transform:none}
+button.b svg{width:14px;height:14px;vertical-align:-2px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button.b.spin svg{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.rs{font-size:.8rem;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .tabs svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
@@ -110,6 +120,7 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
  #cb td:nth-child(1){grid-column:1/-1;color:var(--mu);font-size:.8rem}
  #cb td:nth-child(4){grid-column:1/-1;font-size:.8rem;color:var(--mu)}
  #cb td:nth-child(5){grid-column:3;grid-row:2;text-align:right}
+ #cb td:nth-child(6){grid-column:1/-1}
 }
 @media (max-width:380px){.tabs button{font-size:.62rem}.k strong{font-size:1rem}}
 </style>
@@ -155,9 +166,9 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 
 <section id="t-cl" hidden>
   <div class="card">
-    <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Sans clé API : les dates sont saisies dans la liste EARN du fichier. Sources : communiqués de NVIDIA et de Broadcom.</div></div></div>
-    <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th></tr></thead><tbody id="cb"></tbody></table></div>
-    <p class="sub" style="margin-top:10px">Les six autres valeurs publient habituellement leurs résultats de fin d’année fin janvier – début février. Quand une date est annoncée, ajoutez-la dans EARN (d: "AAAA-MM-JJ").</p>
+    <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Actualisez pour récupérer les dates à jour et les derniers résultats publiés, avec des liens vers les sources.</div></div><div><button class="b" id="eu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Actualiser</button><div class="sub" id="es" style="margin-top:6px"></div></div></div>
+    <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th><th>Résultats et sources</th></tr></thead><tbody id="cb"></tbody></table></div>
+    <p class="sub" style="margin-top:10px">Les dates viennent de TradingView et peuvent être des estimations tant que la société n’a pas confirmé : vérifiez sur le site officiel. Le bouton ✎ à côté d’une date permet de la corriger à la main (mémorisée sur cet appareil). Les valeurs qui n’ont pas encore de date annoncée publient habituellement fin janvier – début février.</p>
   </div>
 </section>
 
@@ -236,16 +247,70 @@ const INIT={
  }
 };
 
-/* ===== Calendrier : dates à tenir à jour ici ===== */
+/* ===== Calendrier ===== */
+/* Dates de secours (utilisées tant que le bouton Actualiser n’a rien récupéré) */
 const EARN=[
  {s:"NVDA",n:"NVIDIA",d:"2026-11-17",h:"Après clôture, appel à 17 h (heure de New York)",q:"T3 exercice 2027"},
  {s:"AVGO",n:"Broadcom",d:"2026-12-09",h:"Après clôture, appel à 14 h (heure du Pacifique)",q:"T4 exercice 2026"},
  {s:"AAPL",n:"Apple"},{s:"MSFT",n:"Microsoft"},{s:"GOOGL",n:"Alphabet"},{s:"AMZN",n:"Amazon"},{s:"META",n:"Meta"},{s:"TSLA",n:"Tesla"}
 ];
-$("cb").innerHTML=EARN.slice().sort((a,b)=>(a.d||"9").localeCompare(b.d||"9")).map(r=>{
- if(!r.d)return `<tr><td class="sub">Date non annoncée</td><td><b>${r.s}</b></td><td>${r.n}</td><td class="sub">Résultats attendus fin janvier – début février</td><td>—</td></tr>`;
- const j=Math.round((new Date(r.d+"T12:00:00")-Date.now())/864e5);
- return `<tr><td>${new Date(r.d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</td><td><b>${r.s}</b></td><td>${r.n}</td><td>${r.q} : ${r.h}</td><td>${j<=0?"aujourd’hui":"dans "+j+" j"}</td></tr>`}).join("");
+const SRC={AAPL:"https://investor.apple.com/",NVDA:"https://investor.nvidia.com/",MSFT:"https://www.microsoft.com/en-us/investor",GOOGL:"https://abc.xyz/investor/",AMZN:"https://ir.aboutamazon.com/",META:"https://investor.atmeta.com/",TSLA:"https://ir.tesla.com/",AVGO:"https://investors.broadcom.com/"};
+const lks=s=>[["Site officiel",SRC[s]],["TradingView","https://www.tradingview.com/symbols/NASDAQ-"+s+"/financials-earnings/"],["Yahoo Finance","https://finance.yahoo.com/quote/"+s+"/earnings/"],["Nasdaq","https://www.nasdaq.com/market-activity/stocks/"+s.toLowerCase()+"/earnings"]].map(([t,u])=>`<a class="lk" href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join("");
+let EC={},EO={};
+try{EC=JSON.parse(LS.g("ec1")||"{}")}catch(e){}
+try{EO=JSON.parse(LS.g("eo1")||"{}")}catch(e){}
+const fd=(d,o)=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",o||{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function tsd(ts){if(typeof ts!=="number"||!ts)return null;const d=new Date(ts*1000);
+ return d.getUTCHours()===0&&d.getUTCMinutes()===0?d.toISOString().slice(0,10):new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(d)}
+/* Priorité : date saisie à la main > date récupérée > date du fichier */
+function eff(r){const o=(EC.m||{})[r.s]||{};
+ if(EO[r.s])return{d:EO[r.s],w:"saisie manuelle"};
+ if(o.d)return{d:o.d,w:"via TradingView"};
+ return r.d?{d:r.d,w:"date du fichier"}:{d:null,w:""}}
+function resTxt(r){const o=(EC.m||{})[r.s]||{},p=[];
+ if(typeof o.e==="number")p.push("BPA "+fm(o.e)+" $"+(typeof o.sp==="number"?" ("+sg(o.sp,1)+" % vs attendu)":""));
+ if(typeof o.r==="number")p.push("CA "+fm(o.r/1e9,1)+" Md$");
+ return p.length?`<div class="rs">Dernière publication${o.p?" ("+fd(o.p,{day:"numeric",month:"short",year:"numeric"})+")":""} : ${p.join(" · ")}</div>`:""}
+function renderCal(){
+ const rows=EARN.map(r=>{const e=eff(r);return{r,d:e.d,w:e.w,j:e.d?Math.round((new Date(e.d+"T12:00:00")-Date.now())/864e5):null}});
+ const up=rows.filter(x=>x.d&&x.j>=0).sort((a,b)=>a.d.localeCompare(b.d)),
+       no=rows.filter(x=>!x.d),
+       pa=rows.filter(x=>x.d&&x.j<0).sort((a,b)=>b.d.localeCompare(a.d));
+ $("cb").innerHTML=up.concat(no,pa).map(x=>{const r=x.r,ed=`<button class="ed" type="button" data-s="${r.s}" title="Corriger la date">✎</button>`+(EO[r.s]?`<button class="ed" type="button" data-r="${r.s}" title="Revenir à la date récupérée">↺</button>`:"");
+  const tail=`<td>${resTxt(r)}${lks(r.s)}</td>`;
+  if(!x.d)return `<tr><td class="sub">Date non annoncée${ed}</td><td><b>${r.s}</b></td><td>${r.n}</td><td class="sub">Résultats attendus fin janvier – début février</td><td>—</td>${tail}</tr>`;
+  const same=r.d===x.d,pub=x.j<0;
+  const info=pub?"Résultats publiés":(same?r.q+" : "+r.h:"Horaire à confirmer sur le site officiel");
+  const ech=pub?"publié il y a "+(-x.j)+" j":x.j<=0?"aujourd’hui":"dans "+x.j+" j";
+  return `<tr><td>${fd(x.d)}<div class="sub">${x.w}${ed}</div></td><td><b>${r.s}</b></td><td>${r.n}</td><td>${info}</td><td>${ech}</td>${tail}</tr>`}).join("");
+ const t=EC.t;$("es").className="sub";$("es").textContent=t?"Dernière actualisation : "+new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Jamais actualisé : dates du fichier."}
+async function scan(cols){
+ const r=await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",body:JSON.stringify({symbols:{tickers:TOP.map(t=>"NASDAQ:"+t[0])},columns:["name"].concat(cols)})});
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ const j=await r.json();if(!j.data)throw new Error("vide");return j.data}
+async function eu(){
+ const b=$("eu"),st=$("es");b.disabled=true;b.classList.add("spin");st.className="sub";st.textContent="Actualisation…";
+ const before=EARN.map(r=>eff(r).d),m=JSON.parse(JSON.stringify(EC.m||{}));let okD=false,okR=false;
+ try{
+  (await scan(["earnings_release_next_date","earnings_release_date"])).forEach(x=>{const s=x.s.split(":")[1];if(!s)return;const o=m[s]=m[s]||{};o.d=tsd(x.d[1])||o.d||null;o.p=tsd(x.d[2])||o.p||null;okD=true});
+ }catch(e){}
+ /* Résultats : chaque champ est demandé séparément, un champ refusé n’empêche pas les autres */
+ const F=[["e","earnings_per_share_fq"],["sp","eps_surprise_percent_fq"],["r","total_revenue_fq"],["r","revenue_fq"]];
+ const rs=await Promise.allSettled(F.map(f=>scan([f[1]])));
+ rs.forEach((p,k)=>{if(p.status!=="fulfilled")return;p.value.forEach(x=>{const s=x.s.split(":")[1],v=x.d[1];if(!s||typeof v!=="number")return;const o=m[s]=m[s]||{};if(F[k][0]==="r"&&typeof o.r==="number")return;o[F[k][0]]=v;okR=true})});
+ b.disabled=false;b.classList.remove("spin");
+ if(!okD&&!okR){renderCal();st.className="sub err";st.textContent="Actualisation impossible (accès TradingView bloqué par le navigateur ?). Utilisez les liens sources ou corrigez la date avec ✎.";return}
+ EC={t:Date.now(),m};LS.s("ec1",JSON.stringify(EC));renderCal();
+ const ch=EARN.filter((r,i)=>before[i]!==eff(r).d).length;
+ st.textContent="Actualisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" : "+(ch?ch+" date"+(ch>1?"s":"")+" modifiée"+(ch>1?"s":""):"aucune date modifiée")+(okR?"":", résultats chiffrés indisponibles (voir les sources)")+"."}
+$("eu").onclick=eu;
+$("cb").addEventListener("click",ev=>{
+ const e=ev.target.closest("button.ed");if(!e)return;
+ if(e.dataset.r){delete EO[e.dataset.r];LS.s("eo1",JSON.stringify(EO));renderCal();return}
+ const s=e.dataset.s,r=EARN.find(x=>x.s===s),i=document.createElement("input");i.type="date";i.value=eff(r).d||"";i.setAttribute("aria-label","Nouvelle date de résultats de "+s);
+ e.replaceWith(i);i.focus();
+ i.onchange=()=>{if(i.value)EO[s]=i.value;else delete EO[s];LS.s("eo1",JSON.stringify(EO));renderCal()};});
+renderCal();
 
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
  const k=b.dataset.t;
