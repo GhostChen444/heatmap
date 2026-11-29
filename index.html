@@ -166,9 +166,9 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 
 <section id="t-cl" hidden>
   <div class="card">
-    <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Actualisez pour récupérer les dates à jour. Les liens de chaque ligne mènent aux sources où consulter les résultats.</div></div><div><button class="b" id="eu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Actualiser</button><div class="sub" id="es" style="margin-top:6px"></div></div></div>
+    <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Actualisez pour obtenir la liste de tous les événements à venir (1 ou 2 ans). Les liens de chaque ligne mènent aux sources où consulter les résultats.</div></div><div><select id="eh" aria-label="Horizon du calendrier"><option value="4">Horizon : 1 an</option><option value="8">Horizon : 2 ans</option></select> <button class="b" id="eu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Actualiser</button><div class="sub" id="es" style="margin-top:6px"></div></div></div>
     <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th><th>Sources</th></tr></thead><tbody id="cb"></tbody></table></div>
-    <p class="sub" style="margin-top:10px">Les dates viennent de TradingView et peuvent être des estimations tant que la société n’a pas confirmé : vérifiez sur le site officiel. Le bouton ✎ à côté d’une date permet de la corriger à la main (mémorisée sur cet appareil). Les valeurs qui n’ont pas encore de date annoncée publient habituellement fin janvier – début février.</p>
+    <p class="sub" style="margin-top:10px">Seule la prochaine date de chaque société est annoncée ou fournie par TradingView (parfois estimée) ; les suivantes sont des projections à +13 semaines, à confirmer sur le site officiel via les liens. Le bouton ✎ permet de corriger une date à la main (mémorisée sur cet appareil) et les estimations suivantes se recalent dessus.</p>
   </div>
 </section>
 
@@ -198,7 +198,7 @@ const TOP=[["AAPL","Apple",8.78],["NVDA","NVIDIA",7.42],["MSFT","Microsoft",6.93
 let ck="";
 function chart(){
  const s=$("sy").value,i=$("iv").value;if(ck===s+i)return;ck=s+i;LS.s("sy3",s);LS.s("iv3",i);
- tv($("chart"),"advanced-chart",{autosize:true,symbol:s,interval:i,timezone:"Africa/Casablanca",theme:TH,style:"1",locale:"fr",allow_symbol_change:true,hide_side_toolbar:false,calendar:false,support_host:"https://www.tradingview.com"});
+ tv($("chart"),"advanced-chart",{autosize:true,symbol:s,interval:i,timezone:"Africa/Casablanca",theme:TH,style:"3",locale:"fr",allow_symbol_change:true,hide_side_toolbar:false,calendar:false,support_host:"https://www.tradingview.com"});
 }
 {const a=LS.g("sy3"),b=LS.g("iv3");if(a&&[...$("sy").options].some(o=>o.value===a))$("sy").value=a;$("iv").value=b&&[...$("iv").options].some(o=>o.value===b)?b:"60"}
 $("sy").onchange=chart;$("iv").onchange=chart;chart();
@@ -267,19 +267,27 @@ function eff(r){const o=(EC.m||{})[r.s]||{};
  if(EO[r.s])return{d:EO[r.s],w:"saisie manuelle"};
  if(o.d)return{d:o.d,w:"via TradingView"};
  return r.d?{d:r.d,w:"date du fichier"}:{d:null,w:""}}
+let EH=LS.g("eh1")==="8"?8:4;$("eh").value=String(EH);
+/* Liste des événements : la prochaine date (récupérée, saisie ou du fichier), puis des estimations à +13 semaines */
+function evs(){
+ const out=[],now=Date.now();
+ EARN.forEach(r=>{const e=eff(r);
+  if(!e.d){out.push({r,d:null});return}
+  const base=new Date(e.d+"T12:00:00Z").getTime();let n=0;
+  for(let k=0;n<EH&&k<60;k++){
+   const t=base+k*91*864e5,j=Math.round((t-now)/864e5);if(j<0)continue;
+   out.push({r,d:new Date(t).toISOString().slice(0,10),j,est:k>0,w:e.w,first:n===0});n++}
+ });
+ return out.sort((a,b)=>(a.d||"9").localeCompare(b.d||"9"))}
 function renderCal(){
- const rows=EARN.map(r=>{const e=eff(r);return{r,d:e.d,w:e.w,j:e.d?Math.round((new Date(e.d+"T12:00:00")-Date.now())/864e5):null}});
- const up=rows.filter(x=>x.d&&x.j>=0).sort((a,b)=>a.d.localeCompare(b.d)),
-       no=rows.filter(x=>!x.d),
-       pa=rows.filter(x=>x.d&&x.j<0).sort((a,b)=>b.d.localeCompare(a.d));
- $("cb").innerHTML=up.concat(no,pa).map(x=>{const r=x.r,ed=`<button class="ed" type="button" data-s="${r.s}" title="Corriger la date">✎</button>`+(EO[r.s]?`<button class="ed" type="button" data-r="${r.s}" title="Revenir à la date récupérée">↺</button>`:"");
+ $("cb").innerHTML=evs().map(x=>{const r=x.r,ed=x.first?`<button class="ed" type="button" data-s="${r.s}" title="Corriger la date">✎</button>`+(EO[r.s]?`<button class="ed" type="button" data-r="${r.s}" title="Revenir à la date récupérée">↺</button>`:""):"";
   const tail=`<td>${lks(r.s)}</td>`;
-  if(!x.d)return `<tr><td class="sub">Date non annoncée${ed}</td><td><b>${r.s}</b></td><td>${r.n}</td><td class="sub">Résultats attendus fin janvier – début février</td><td>—</td>${tail}</tr>`;
-  const same=r.d===x.d,pub=x.j<0;
-  const info=pub?"Résultats publiés":(same?r.q+" : "+r.h:"Horaire à confirmer sur le site officiel");
-  const ech=pub?"publié il y a "+(-x.j)+" j":x.j<=0?"aujourd’hui":"dans "+x.j+" j";
-  return `<tr><td>${fd(x.d)}<div class="sub">${x.w}${ed}</div></td><td><b>${r.s}</b></td><td>${r.n}</td><td>${info}</td><td>${ech}</td>${tail}</tr>`}).join("");
+  if(!x.d)return `<tr><td class="sub">Date non annoncée</td><td><b>${r.s}</b></td><td>${r.n}</td><td class="sub">Cliquez sur Actualiser</td><td>—</td>${tail}</tr>`;
+  const info=x.est?"Estimation (+13 semaines), à confirmer":(r.d===x.d?r.q+" : "+r.h:"Horaire à confirmer sur le site officiel");
+  const ech=x.j<=0?"aujourd’hui":"dans "+x.j+" j";
+  return `<tr><td>${fd(x.d)}<div class="sub">${x.est?"estimée":x.w}${ed}</div></td><td><b>${r.s}</b></td><td>${r.n}</td><td>${info}</td><td>${ech}</td>${tail}</tr>`}).join("");
  const t=EC.t;$("es").className="sub";$("es").textContent=t?"Dernière actualisation : "+new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Jamais actualisé : dates du fichier."}
+$("eh").onchange=()=>{EH=+$("eh").value;LS.s("eh1",String(EH));renderCal()};
 async function scan(cols){
  const r=await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",body:JSON.stringify({symbols:{tickers:TOP.map(t=>"NASDAQ:"+t[0])},columns:["name"].concat(cols)})});
  if(!r.ok)throw new Error("HTTP "+r.status);
