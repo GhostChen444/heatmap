@@ -166,8 +166,8 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 
 <section id="t-cl" hidden>
   <div class="card">
-    <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Actualisez pour récupérer les dates à jour et les derniers résultats publiés, avec des liens vers les sources.</div></div><div><button class="b" id="eu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Actualiser</button><div class="sub" id="es" style="margin-top:6px"></div></div></div>
-    <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th><th>Résultats et sources</th></tr></thead><tbody id="cb"></tbody></table></div>
+    <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Actualisez pour récupérer les dates à jour. Les liens de chaque ligne mènent aux sources où consulter les résultats.</div></div><div><button class="b" id="eu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Actualiser</button><div class="sub" id="es" style="margin-top:6px"></div></div></div>
+    <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th><th>Sources</th></tr></thead><tbody id="cb"></tbody></table></div>
     <p class="sub" style="margin-top:10px">Les dates viennent de TradingView et peuvent être des estimations tant que la société n’a pas confirmé : vérifiez sur le site officiel. Le bouton ✎ à côté d’une date permet de la corriger à la main (mémorisée sur cet appareil). Les valeurs qui n’ont pas encore de date annoncée publient habituellement fin janvier – début février.</p>
   </div>
 </section>
@@ -267,17 +267,13 @@ function eff(r){const o=(EC.m||{})[r.s]||{};
  if(EO[r.s])return{d:EO[r.s],w:"saisie manuelle"};
  if(o.d)return{d:o.d,w:"via TradingView"};
  return r.d?{d:r.d,w:"date du fichier"}:{d:null,w:""}}
-function resTxt(r){const o=(EC.m||{})[r.s]||{},p=[];
- if(typeof o.e==="number")p.push("BPA "+fm(o.e)+" $"+(typeof o.sp==="number"?" ("+sg(o.sp,1)+" % vs attendu)":""));
- if(typeof o.r==="number")p.push("CA "+fm(o.r/1e9,1)+" Md$");
- return p.length?`<div class="rs">Dernière publication${o.p?" ("+fd(o.p,{day:"numeric",month:"short",year:"numeric"})+")":""} : ${p.join(" · ")}</div>`:""}
 function renderCal(){
  const rows=EARN.map(r=>{const e=eff(r);return{r,d:e.d,w:e.w,j:e.d?Math.round((new Date(e.d+"T12:00:00")-Date.now())/864e5):null}});
  const up=rows.filter(x=>x.d&&x.j>=0).sort((a,b)=>a.d.localeCompare(b.d)),
        no=rows.filter(x=>!x.d),
        pa=rows.filter(x=>x.d&&x.j<0).sort((a,b)=>b.d.localeCompare(a.d));
  $("cb").innerHTML=up.concat(no,pa).map(x=>{const r=x.r,ed=`<button class="ed" type="button" data-s="${r.s}" title="Corriger la date">✎</button>`+(EO[r.s]?`<button class="ed" type="button" data-r="${r.s}" title="Revenir à la date récupérée">↺</button>`:"");
-  const tail=`<td>${resTxt(r)}${lks(r.s)}</td>`;
+  const tail=`<td>${lks(r.s)}</td>`;
   if(!x.d)return `<tr><td class="sub">Date non annoncée${ed}</td><td><b>${r.s}</b></td><td>${r.n}</td><td class="sub">Résultats attendus fin janvier – début février</td><td>—</td>${tail}</tr>`;
   const same=r.d===x.d,pub=x.j<0;
   const info=pub?"Résultats publiés":(same?r.q+" : "+r.h:"Horaire à confirmer sur le site officiel");
@@ -290,19 +286,15 @@ async function scan(cols){
  const j=await r.json();if(!j.data)throw new Error("vide");return j.data}
 async function eu(){
  const b=$("eu"),st=$("es");b.disabled=true;b.classList.add("spin");st.className="sub";st.textContent="Actualisation…";
- const before=EARN.map(r=>eff(r).d),m=JSON.parse(JSON.stringify(EC.m||{}));let okD=false,okR=false;
+ const before=EARN.map(r=>eff(r).d),m=JSON.parse(JSON.stringify(EC.m||{}));let okD=false;
  try{
-  (await scan(["earnings_release_next_date","earnings_release_date"])).forEach(x=>{const s=x.s.split(":")[1];if(!s)return;const o=m[s]=m[s]||{};o.d=tsd(x.d[1])||o.d||null;o.p=tsd(x.d[2])||o.p||null;okD=true});
+  (await scan(["earnings_release_next_date"])).forEach(x=>{const s=x.s.split(":")[1];if(!s)return;const o=m[s]=m[s]||{};o.d=tsd(x.d[1])||o.d||null;okD=true});
  }catch(e){}
- /* Résultats : chaque champ est demandé séparément, un champ refusé n’empêche pas les autres */
- const F=[["e","earnings_per_share_fq"],["sp","eps_surprise_percent_fq"],["r","total_revenue_fq"],["r","revenue_fq"]];
- const rs=await Promise.allSettled(F.map(f=>scan([f[1]])));
- rs.forEach((p,k)=>{if(p.status!=="fulfilled")return;p.value.forEach(x=>{const s=x.s.split(":")[1],v=x.d[1];if(!s||typeof v!=="number")return;const o=m[s]=m[s]||{};if(F[k][0]==="r"&&typeof o.r==="number")return;o[F[k][0]]=v;okR=true})});
  b.disabled=false;b.classList.remove("spin");
- if(!okD&&!okR){renderCal();st.className="sub err";st.textContent="Actualisation impossible (accès TradingView bloqué par le navigateur ?). Utilisez les liens sources ou corrigez la date avec ✎.";return}
+ if(!okD){renderCal();st.className="sub err";st.textContent="Actualisation impossible (accès TradingView bloqué par le navigateur ?). Utilisez les liens sources ou corrigez la date avec ✎.";return}
  EC={t:Date.now(),m};LS.s("ec1",JSON.stringify(EC));renderCal();
  const ch=EARN.filter((r,i)=>before[i]!==eff(r).d).length;
- st.textContent="Actualisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" : "+(ch?ch+" date"+(ch>1?"s":"")+" modifiée"+(ch>1?"s":""):"aucune date modifiée")+(okR?"":", résultats chiffrés indisponibles (voir les sources)")+"."}
+ st.textContent="Actualisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" : "+(ch?ch+" date"+(ch>1?"s":"")+" modifiée"+(ch>1?"s":""):"aucune date modifiée")+"."}
 $("eu").onclick=eu;
 $("cb").addEventListener("click",ev=>{
  const e=ev.target.closest("button.ed");if(!e)return;
