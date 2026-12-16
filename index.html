@@ -126,6 +126,14 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 /* Onglet Pari taux */
 @media (max-width:760px){.tabs{grid-template-columns:repeat(5,1fr)}}
 .pt{display:block;width:100%;height:300px;border:0;border-radius:12px}
+
+/* Pari taux auto */
+.pm{margin:7px 0}.pm .t{display:flex;justify-content:space-between;gap:8px;font-size:.84rem}
+.pm .t b{font-weight:600}.pm .t span{font-family:var(--mono);color:var(--ink)}
+.pm .bar{height:7px;border-radius:5px;background:var(--rs);overflow:hidden;margin-top:4px}
+.pm .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--bl),var(--ac))}
+.pm.top .t b,.pm.top .t span{color:var(--ac)}
+.ptm a{color:var(--ac)}
 </style>
 </head>
 <body>
@@ -177,21 +185,14 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 
 <section id="t-pt" hidden>
   <div class="card">
-    <div class="row"><div><b>Réunions à venir</b><div class="sub">Décisions de la Fed en 2027 : 27 janvier, 17 mars, 28 avril, 9 juin.</div></div><div><button class="b" id="ptu">Actualiser</button></div></div>
+    <div class="row"><div><b>Réunions à venir</b><div class="sub">Toutes les réunions de la Fed ouvertes sur Polymarket sont détectées automatiquement.</div></div><div><button class="b" id="ptu">Actualiser</button></div></div>
     <div class="row"><input id="ptl" style="flex:1;min-width:0" placeholder="Lien d’un marché Polymarket" aria-label="Lien d’un marché Polymarket"><button class="b" id="pta">Ajouter</button></div>
     <div class="sub" id="pts" aria-live="polite">Pour suivre une autre réunion, ouvrez l’issue voulue sur <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://polymarket.com/predictions/fed">Polymarket</a> et collez son lien.</div>
   </div>
-  <div class="g">
-    <div class="card">
-      <div class="row"><div><b>Hausse de 25 pb : janvier 2027</b></div></div>
-      <iframe class="pt" loading="lazy" title="Hausse de 25 pb : janvier 2027 (Polymarket)" src="https://embed.polymarket.com/market.html?theme=dark&features=volume&market=will-the-fed-increase-interest-rates-by-25-bps-after-the-january-2027-meeting-20260729233815506"></iframe>
-    </div>
-    <div class="card">
-      <div class="row"><div><b>Taux inchangé : janvier 2027</b></div></div>
-      <iframe class="pt" loading="lazy" title="Taux inchangé : janvier 2027 (Polymarket)" src="https://embed.polymarket.com/market.html?theme=dark&features=volume&market=will-there-be-no-change-in-fed-interest-rates-after-the-january-2027-meeting-20260729233815505"></iframe>
-    </div>
-  </div>
-  <p class="sub">Cotes affichées par le widget Polymarket. Autres sources : <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a>, <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://kalshi.com/economics/fed-rate-odds">Kalshi</a>.</p>
+  <div id="ptauto"><div class="card"><div class="sub">Chargement des marchés Polymarket…</div></div></div>
+  <div class="sub" id="ptst" aria-live="polite"></div>
+  <div class="g"></div>
+  <p class="sub">Cotes lues en direct sur l’API publique de Polymarket (rafraîchies toutes les 60 s). Autres sources : <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a>, <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://kalshi.com/economics/fed-rate-odds">Kalshi</a>.</p>
 </section>
 
 </main>
@@ -361,6 +362,47 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
  $("ptu").onclick=()=>{
   box.querySelectorAll("iframe").forEach(f=>f.src=f.getAttribute("src"));
   $("pts").textContent="Rechargé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+"."};
+}
+</script>
+<script>
+/* ===== Pari taux : détection automatique des réunions (API publique Polymarket) ===== */
+{
+ const API="https://gamma-api.polymarket.com",out=$("ptauto"),st=$("ptst");
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const vol=n=>n>=1e6?(n/1e6).toFixed(1)+" M$":n>=1e3?Math.round(n/1e3)+" k$":Math.round(n||0)+" $";
+ const isFed=e=>/^fed\s+(interest\s+rate\s+)?decision\s+in\b/i.test(e.title||"");
+ const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+ const find=async()=>{
+  const m=new Map();
+  const add=a=>(a||[]).forEach(e=>{if(e&&isFed(e)&&!e.closed)m.set(e.id||e.slug,e)});
+  try{const d=await get(API+"/public-search?q="+encodeURIComponent("fed decision")+"&events_status=active&limit_per_type=50&keep_closed_markets=0");add(d.events)}catch(e){}
+  if(m.size<2){try{add(await get(API+"/events?active=true&closed=false&limit=100&tag_slug=fed"))}catch(e){}}
+  return [...m.values()];
+ };
+ const price=x=>{try{const p=typeof x.outcomePrices==="string"?JSON.parse(x.outcomePrices):x.outcomePrices;return parseFloat(p[0])}catch(e){return NaN}};
+ const card=e=>{
+  const ms=(e.markets||[]).filter(x=>x.active!==false&&!x.closed).map(x=>({n:x.groupItemTitle||x.question||"?",p:price(x),v:parseFloat(x.volume)||0})).filter(x=>isFinite(x.p)).sort((a,b)=>b.p-a.p);
+  const d=e.endDate?new Date(e.endDate).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"";
+  const rows=ms.map((x,i)=>'<div class="pm'+(i?'':' top')+'"><div class="t"><b>'+esc(x.n)+'</b><span>'+(x.p*100).toFixed(1)+' %</span></div><div class="bar"><i style="width:'+Math.max(1,x.p*100).toFixed(1)+'%"></i></div></div>').join("");
+  return '<div class="card ptm"><div class="row"><div><b>'+esc(e.title)+'</b><div class="sub">Décision le '+esc(d)+' · volume '+vol(parseFloat(e.volume)||0)+'</div></div><div><a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(e.slug)+'">Voir ↗</a></div></div>'+rows+'</div>';
+ };
+ let busy=false;
+ const load=async()=>{
+  if(busy)return;busy=true;
+  try{
+   const ev=(await find()).filter(e=>e.endDate&&new Date(e.endDate)>=new Date(Date.now()-864e5)).sort((a,b)=>new Date(a.endDate)-new Date(b.endDate));
+   if(!ev.length)throw new Error("aucun marché trouvé");
+   out.innerHTML=ev.map(card).join("");
+   st.textContent=ev.length+" réunion(s) détectée(s) · mis à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }catch(e){
+   st.textContent="Détection automatique impossible ("+e.message+"). Utilisez l’ajout manuel par lien ci-dessus.";
+   if(/Chargement/.test(out.textContent))out.innerHTML="";
+  }
+  busy=false;
+ };
+ $("ptu").addEventListener("click",load);
+ load();
+ setInterval(()=>{if(!document.hidden&&!$("t-pt").hidden)load()},60000);
 }
 </script>
 </body>
