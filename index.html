@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070b">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Suivi du Nasdaq 100 : top 8 valeurs, impact sur l’indice, calendrier des résultats et paris sur les taux de la Fed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232ee6a6%27/%3E%3C/svg%3E">
 <title>Nasdaq 100 : Top 8</title>
 <style>
 :root{--bg:#05070b;--ln:rgba(255,255,255,.09);--rs:rgba(255,255,255,.045);--ink:#e8edf3;--mu:#7d8999;--ac:#2ee6a6;--bl:#5b8cff;--dn:#ff4d6a;--on:#03140d;--cd:rgba(12,16,24,.74);--mono:ui-monospace,"JetBrains Mono",Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);min-height:100vh;overflow-x:hidden}
+body{margin:0;color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);min-height:100vh;min-height:100dvh;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%)}
-.orb{position:fixed;border-radius:50%;filter:blur(100px);opacity:.3;pointer-events:none}
+.bgfx{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.3;pointer-events:none}
 .o1{width:540px;height:540px;background:#18e0a0;top:-180px;right:-140px;animation:fl 18s ease-in-out infinite alternate}
 .o2{width:600px;height:600px;background:#4a64ff;bottom:-240px;left:-180px;animation:fl 23s ease-in-out infinite alternate-reverse}
 @keyframes fl{to{transform:translate(70px,50px) scale(1.18)}}
@@ -30,8 +33,8 @@ h1 span{background:linear-gradient(90deg,var(--ac),var(--bl));-webkit-background
 .d{width:7px;height:7px;border-radius:50%;background:#3a4452}
 .d.on{background:var(--ac);box-shadow:0 0 12px var(--ac);animation:pl 2s infinite}
 .sub{color:var(--mu);font-size:.8rem;margin:2px 0}
-.tabs{position:sticky;top:8px;z-index:5;display:inline-flex;gap:4px;padding:4px;border:1px solid var(--ln);border-radius:14px;background:rgba(10,14,20,.7);backdrop-filter:blur(16px);margin:14px 0}
-.tabs button{font:500 .86rem inherit;font-family:inherit;background:none;border:0;border-radius:10px;color:var(--mu);padding:9px 22px;cursor:pointer;transition:.2s}
+.tabs{max-width:100%;position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;display:inline-flex;gap:4px;padding:4px;border:1px solid var(--ln);border-radius:14px;background:rgba(10,14,20,.7);backdrop-filter:blur(16px);margin:14px 0}
+.tabs button{font-family:inherit;font-size:.86rem;font-weight:500;background:none;border:0;border-radius:10px;color:var(--mu);padding:9px 22px;cursor:pointer;transition:.2s}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected=true]{color:var(--on);font-weight:700;background:linear-gradient(135deg,var(--ac),#8af3d3);box-shadow:0 0 24px rgba(46,230,166,.4)}
 section{animation:up .45s both}
@@ -41,15 +44,15 @@ section{animation:up .45s both}
 .row>div>b::before{content:"";display:inline-block;width:6px;height:6px;margin-right:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
 select,input{font:inherit;padding:7px 10px;border:1px solid var(--ln);border-radius:9px;background:rgba(0,0,0,.4);color:var(--ink)}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-button.b{font:700 .84rem inherit;font-family:inherit;padding:8px 16px;border:0;border-radius:9px;background:linear-gradient(135deg,var(--ac),#8af3d3);color:var(--on);cursor:pointer;box-shadow:0 0 20px rgba(46,230,166,.3);transition:.2s}
+button.b{font-family:inherit;font-size:.84rem;font-weight:700;padding:8px 16px;border:0;border-radius:9px;background:linear-gradient(135deg,var(--ac),#8af3d3);color:var(--on);cursor:pointer;box-shadow:0 0 20px rgba(46,230,166,.3);transition:.2s}
 button.b:hover{box-shadow:0 0 32px rgba(46,230,166,.55);transform:translateY(-1px)}
 .w{border-radius:12px;overflow:hidden;border:1px solid var(--ln)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-bottom:14px}
 .k{padding:14px 16px;border:1px solid var(--ln);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));backdrop-filter:blur(10px)}
 .k small{display:block;font:500 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
 .k strong{display:block;margin-top:4px;font:600 1.55rem var(--mono)}
-#mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+#mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
 .mt{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.35);transition:.25s}
 .mt:hover{border-color:rgba(46,230,166,.6);box-shadow:0 0 32px rgba(46,230,166,.16);transform:translateY(-3px)}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:.78rem;color:var(--mu);border-bottom:1px solid var(--ln)}
@@ -70,6 +73,9 @@ tbody tr{transition:.15s}tbody tr:hover{background:var(--rs)}
 .dv i.up{background:linear-gradient(90deg,rgba(46,230,166,.3),var(--ac));box-shadow:0 0 12px rgba(46,230,166,.6)}
 .dv i.dn{background:linear-gradient(270deg,rgba(255,77,106,.3),var(--dn));box-shadow:0 0 12px rgba(255,77,106,.6)}
 td input{width:84px;font-family:var(--mono)}
+.vi{display:flex;gap:4px;align-items:center}.vi input{flex:1;min-width:0}
+.sgn{font:600 .9rem var(--mono);width:34px;padding:0;border:1px solid var(--ln);border-radius:9px;background:var(--rs);color:var(--mu);cursor:pointer}.sgn:hover{color:var(--ac);border-color:var(--ac)}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 .tot td{font-weight:700;background:var(--rs)}
 .pos{color:var(--ac);text-shadow:0 0 14px rgba(46,230,166,.45)}
 .neg,.err{color:var(--dn)}.neg{text-shadow:0 0 14px rgba(255,77,106,.4)}
@@ -89,22 +95,23 @@ button.b.spin svg{animation:rot 1s linear infinite}
 .tabs svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 @media (max-width:760px){
- main{padding:calc(12px + env(safe-area-inset-top)) 12px calc(98px + env(safe-area-inset-bottom))}
+ main{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(98px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
  .orb{animation:none;opacity:.2;filter:blur(70px)}
  h1{font-size:.95rem;letter-spacing:.12em}.brand i{width:26px;height:26px}
  .clk{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:6px}
  .cb{position:relative;flex-direction:column;align-items:flex-start;gap:0;border-radius:12px;padding:6px 10px}
  .cb b{font-size:.8rem}.cb .d{position:absolute;top:9px;right:9px}
- .tabs{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto;z-index:30;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.75)}
+ .tabs{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));top:auto;z-index:30;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.75)}
  .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:.68rem;border-radius:15px;min-height:52px}
  .tabs svg{display:block}
  .card{padding:12px;border-radius:14px}
  .g,#mc{grid-template-columns:1fr}
  .kp{grid-template-columns:1fr 1fr;gap:8px}.k{padding:10px 12px}.k strong{font-size:1.15rem}
- #chart{height:66vh!important;min-height:420px}
+ #chart{height:66vh!important;height:66dvh!important;min-height:420px}
  #qt{height:430px!important}
  select,input{font-size:16px;min-height:42px}button.b{min-height:42px}
- .row>div:last-child{width:100%}.row select{width:calc(50% - 4px)}
+ .row>div:last-child{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>div:last-child>select{flex:1 1 40%;min-width:0}.row>div:last-child>.b{flex:1 1 auto}.row>div:last-child>.sub{flex-basis:100%;margin:0!important}
+ button.ed{min-width:38px;min-height:38px;margin-left:8px}.sgn{min-height:42px;width:44px}
  .dv{min-width:0}
  .sc{overflow:visible}
  table,tbody{display:block}thead{display:none}
@@ -114,7 +121,7 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
  #wb td:nth-child(4){grid-column:2}#wb td:nth-child(5){grid-column:3}
  #wb tr.tot{grid-template-columns:1fr auto auto}
  #wb tr.tot td:nth-child(1),#wb tr.tot td:nth-child(4){display:none}
- td input{width:100%}
+ .vi input{width:auto}
  #cb tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 2px;border-bottom:1px solid var(--ln)}
  #cb td{display:block;border:0;padding:0}
  #cb td:nth-child(1){grid-column:1/-1;color:var(--mu);font-size:.8rem}
@@ -137,13 +144,13 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 </style>
 </head>
 <body>
-<div class="orb o1"></div><div class="orb o2"></div>
+<div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div></div>
 <main>
 <header class="top"><div class="brand"><i></i><h1>NASDAQ 100 <span>TOP 8</span></h1></div><div class="clk"><span class="cb"><i class="d on"></i><em>Rabat</em><b id="c1"></b></span><span class="cb" title="Séance régulière, hors jours fériés"><i class="d" id="d3"></i><em>Londres</em><b id="c3"></b></span><span class="cb" title="Séance régulière, hors jours fériés"><i class="d" id="d2"></i><em>New York</em><b id="c2"></b></span></div></header>
 <div id="tape" class="w" style="height:78px;margin-top:10px"></div>
-<div class="tabs" role="tablist"><button data-t="ch" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg><span>Graphique</span></button><button data-t="va" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Variations</span></button><button data-t="mc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>8 valeurs</span></button><button data-t="cl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></button><button data-t="pt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Pari taux</span></button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="ch" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg><span>Graphique</span></button><button role="tab" data-t="va" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Variations</span></button><button role="tab" data-t="mc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>8 valeurs</span></button><button role="tab" data-t="cl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></button><button role="tab" data-t="pt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Pari taux</span></button></div>
 
-<section id="t-ch">
+<section role="tabpanel" id="t-ch">
   <div class="card">
     <div class="row"><div><b>Cours du Nasdaq 100</b></div><div><select id="sy" aria-label="Instrument"><option value="FOREXCOM:NSXUSD">NSXUSD : Nasdaq 100 (CFD)</option><option value="OANDA:NAS100USD">NAS100USD : Nasdaq 100 (CFD)</option><option value="CAPITALCOM:US100">US100 : Nasdaq 100 (CFD)</option><option value="NASDAQ:QQQ">QQQ : ETF</option></select>
         <select id="iv" aria-label="Unité de temps"><option value="15">15 min</option><option value="60">1 h</option><option value="240">4 h</option><option value="D">Jour</option><option value="W">Semaine</option></select></div></div>
@@ -151,7 +158,7 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
   </div>
 </section>
 
-<section id="t-va" hidden>
+<section role="tabpanel" id="t-va" hidden>
   <div class="kp">
     <div class="k"><small>Impact net des 8</small><strong id="k1">—</strong></div>
     <div class="k"><small>Moteur n°1</small><strong id="k2">—</strong></div>
@@ -168,14 +175,14 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
   </div>
 </section>
 
-<section id="t-mc" hidden>
+<section role="tabpanel" id="t-mc" hidden>
   <div class="card">
     <div class="row"><div><b>Les 8 valeurs du jour</b><div class="sub">Mini-graphiques TradingView, classés du plus au moins impactant sur le NDX.</div></div></div>
     <div id="mc"></div>
   </div>
 </section>
 
-<section id="t-cl" hidden>
+<section role="tabpanel" id="t-cl" hidden>
   <div class="card">
     <div class="row"><div><b>Calendrier des résultats : Top 8</b><div class="sub">Actualisez pour obtenir la liste de tous les événements à venir (1 ou 2 ans). Les liens de chaque ligne mènent aux sources où consulter les résultats.</div></div><div><select id="eh" aria-label="Horizon du calendrier"><option value="4">Horizon : 1 an</option><option value="8">Horizon : 2 ans</option></select> <button class="b" id="eu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Actualiser</button><div class="sub" id="es" style="margin-top:6px"></div></div></div>
     <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th><th>Sources</th></tr></thead><tbody id="cb"></tbody></table></div>
@@ -183,7 +190,7 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
   </div>
 </section>
 
-<section id="t-pt" hidden>
+<section role="tabpanel" id="t-pt" hidden>
   <div class="card">
     <div class="row"><div><b>Réunions à venir</b><div class="sub">Toutes les réunions de la Fed ouvertes sur Polymarket sont détectées automatiquement.</div></div><div><button class="b" id="ptu">Actualiser</button></div></div>
     <div class="row"><input id="ptl" style="flex:1;min-width:0" placeholder="Lien d’un marché Polymarket" aria-label="Lien d’un marché Polymarket"><button class="b" id="pta">Ajouter</button></div>
@@ -204,7 +211,7 @@ const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const fm=(v,d=2)=>v.toFixed(d).replace(".",","),sg=(v,d=2)=>(v>0?"+":"")+fm(v,d);
 const TH="dark";
 function sess(z,a,b){const p=new Intl.DateTimeFormat("en-GB",{timeZone:z,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value,m=+g("hour")*60+ +g("minute");return!["Sat","Sun"].includes(g("weekday"))&&m>=a&&m<b}
-function clk(){const f=z=>new Date().toLocaleTimeString("fr-FR",{timeZone:z,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const CF={};function clk(){const f=z=>(CF[z]=CF[z]||new Intl.DateTimeFormat("fr-FR",{timeZone:z,hour:"2-digit",minute:"2-digit",second:"2-digit"})).format(new Date());
  [["c1","Africa/Casablanca"],["c3","Europe/London"],["c2","America/New_York"]].forEach(([i,z])=>$(i).textContent=f(z));
  $("d3").className="d"+(sess("Europe/London",480,990)?" on":"");$("d2").className="d"+(sess("America/New_York",570,960)?" on":"")}
 clk();setInterval(clk,1000);
@@ -229,11 +236,11 @@ $("sy").onchange=chart;$("iv").onchange=chart;chart();
 
 /* ===== Variations, impact et classement ===== */
 const mx=Math.max(...TOP.map(t=>t[2])),sw=TOP.reduce((a,t)=>a+t[2],0);
-$("wb").innerHTML=TOP.map((t,i)=>`<tr data-i="${i}"><td class="rk" id="rk${i}">${i+1}</td><td><b>${t[0]}</b><div class="sub">${t[1]}</div></td><td>${fm(t[2])} %<div class="bar"><i style="width:${t[2]/mx*100}%"></i></div></td><td><input data-i="${i}" inputmode="decimal" placeholder="—" aria-label="Variation de ${t[0]} en %"></td><td><div class="dv" id="dv${i}"></div><span id="ct${i}">—</span></td></tr>`).join("")+`<tr class="tot" id="sumrow"><td></td><td>Les 8</td><td>${fm(sw)} %</td><td></td><td id="sc">—</td></tr>`;
+$("wb").innerHTML=TOP.map((t,i)=>`<tr data-i="${i}"><td class="rk" id="rk${i}">${i+1}</td><td><b>${t[0]}</b><div class="sub">${t[1]}</div></td><td>${fm(t[2])} %<div class="bar"><i style="width:${t[2]/mx*100}%"></i></div></td><td><div class="vi"><input data-i="${i}" inputmode="decimal" placeholder="—" aria-label="Variation de ${t[0]} en %"><button type="button" class="sgn" data-i="${i}" aria-label="Inverser le signe de ${t[0]}">±</button></div></td><td><div class="dv" id="dv${i}"></div><span id="ct${i}">—</span></td></tr>`).join("")+`<tr class="tot" id="sumrow"><td></td><td>Les 8</td><td>${fm(sw)} %</td><td></td><td id="sc">—</td></tr>`;
 $("k4").textContent=fm(sw,1)+" %";
 $("wn").textContent=`Les 8 valeurs pèsent environ ${fm(sw,1)} % du Nasdaq 100, les autres environ ${fm(100-sw,1)} %. Poids estimés (pas les poids officiels de Nasdaq). Impact = poids × variation de l’action.`;
 function calc(rs=true){
- const V=TOP.map((t,i)=>parseFloat(document.querySelector(`#wb input[data-i="${i}"]`).value.replace(",","."))),C=V.map((v,i)=>isNaN(v)?NaN:TOP[i][2]/100*v),ok=C.filter(c=>!isNaN(c)),mxa=Math.max(.0001,...ok.map(Math.abs));
+ const V=TOP.map((t,i)=>parseFloat(document.querySelector(`#wb input[data-i="${i}"]`).value.replace("−","-").replace(",","."))),C=V.map((v,i)=>isNaN(v)?NaN:TOP[i][2]/100*v),ok=C.filter(c=>!isNaN(c)),mxa=Math.max(.0001,...ok.map(Math.abs));
  C.forEach((c,i)=>{const e=$("ct"+i),m=$("mi"+i);
   if(isNaN(c)){e.textContent="—";e.className="";$("dv"+i).innerHTML="";if(m)m.textContent="";return}
   e.textContent=sg(c,3)+" %";e.className=c>0?"pos":c<0?"neg":"";
@@ -250,14 +257,19 @@ function calc(rs=true){
  }
 }
 document.querySelectorAll("#wb input").forEach(e=>{e.oninput=()=>calc(false);e.onchange=()=>calc(true)});
+document.querySelectorAll("#wb .sgn").forEach(b=>b.onclick=()=>{const e=document.querySelector(`#wb input[data-i="${b.dataset.i}"]`),v=e.value.trim();if(!v)return;e.value=v[0]==="-"||v[0]==="−"?v.slice(1):"-"+v;calc(true)});
 /* Variations du jour : point d’accès public de TradingView, sans clé (peut être bloqué selon le navigateur) */
+let ldBusy=false;
 async function ld(){
+ if(ldBusy)return;ldBusy=true;const b=$("ld");b.disabled=true;
  $("ls").className="sub";$("ls").textContent="Synchro…";
  try{
-  const j=await (await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",body:JSON.stringify({symbols:{tickers:TOP.map(t=>"NASDAQ:"+t[0])},columns:["name","change"]})})).json();
-  let n=0;j.data.forEach(x=>{const i=TOP.findIndex(t=>t[0]===x.d[0]);if(i>=0&&typeof x.d[1]==="number"){document.querySelector(`#wb input[data-i="${i}"]`).value=x.d[1].toFixed(2).replace(".",",");n++}});
-  if(!n)throw 0;calc();$("ls").textContent="Synchronisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  const r=await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",body:JSON.stringify({symbols:{tickers:TOP.map(t=>"NASDAQ:"+t[0])},columns:["name","change"]}),signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined});
+  if(!r.ok)throw 0;const j=await r.json();
+  let n=0;j.data.forEach(x=>{const i=TOP.findIndex(t=>t[0]===x.d[0]);if(i>=0&&typeof x.d[1]==="number"){const f=document.querySelector(`#wb input[data-i="${i}"]`);if(f!==document.activeElement)f.value=fm(x.d[1]);n++}});
+  if(!n)throw 0;calc(!(document.activeElement&&document.activeElement.closest("#wb")));$("ls").textContent="Synchronisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
  }catch(e){$("ls").className="sub err";$("ls").textContent="Synchro impossible : saisissez les variations."}
+ b.disabled=false;ldBusy=false;
 }
 $("ld").onclick=ld;ld();setInterval(()=>{if(!document.hidden)ld()},60000);
 tv($("tape"),"ticker-tape",{symbols:TOP.map(t=>({proName:"NASDAQ:"+t[0],title:t[1]})),showSymbolLogo:true,colorTheme:TH,isTransparent:true,displayMode:"adaptive",locale:"fr"});
@@ -281,8 +293,8 @@ const EARN=[
 const SRC={AAPL:"https://investor.apple.com/",NVDA:"https://investor.nvidia.com/",MSFT:"https://www.microsoft.com/en-us/investor",GOOGL:"https://abc.xyz/investor/",AMZN:"https://ir.aboutamazon.com/",META:"https://investor.atmeta.com/",TSLA:"https://ir.tesla.com/",AVGO:"https://investors.broadcom.com/"};
 const lks=s=>[["Site officiel",SRC[s]],["TradingView","https://www.tradingview.com/symbols/NASDAQ-"+s+"/financials-earnings/"],["Yahoo Finance","https://finance.yahoo.com/quote/"+s+"/earnings/"],["Nasdaq","https://www.nasdaq.com/market-activity/stocks/"+s.toLowerCase()+"/earnings"]].map(([t,u])=>`<a class="lk" href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join("");
 let EC={},EO={};
-try{EC=JSON.parse(LS.g("ec1")||"{}")}catch(e){}
-try{EO=JSON.parse(LS.g("eo1")||"{}")}catch(e){}
+try{EC=JSON.parse(LS.g("ec1")||"{}")||{}}catch(e){}
+try{EO=JSON.parse(LS.g("eo1")||"{}")||{}}catch(e){}
 const fd=(d,o)=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",o||{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 function tsd(ts){if(typeof ts!=="number"||!ts)return null;const d=new Date(ts*1000);
  return d.getUTCHours()===0&&d.getUTCMinutes()===0?d.toISOString().slice(0,10):new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(d)}
@@ -333,7 +345,7 @@ $("cb").addEventListener("click",ev=>{
  if(e.dataset.r){delete EO[e.dataset.r];LS.s("eo1",JSON.stringify(EO));renderCal();return}
  const s=e.dataset.s,r=EARN.find(x=>x.s===s),i=document.createElement("input");i.type="date";i.value=eff(r).d||"";i.setAttribute("aria-label","Nouvelle date de résultats de "+s);
  e.replaceWith(i);i.focus();
- i.onchange=()=>{if(i.value)EO[s]=i.value;else delete EO[s];LS.s("eo1",JSON.stringify(EO));renderCal()};});
+ i.onchange=()=>{if(i.value)EO[s]=i.value;else delete EO[s];LS.s("eo1",JSON.stringify(EO));renderCal()};i.onkeydown=ev=>{if(ev.key==="Escape")renderCal()};});
 renderCal();
 
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
@@ -341,7 +353,9 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",x===b));
  document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=="t-"+k);
  if(INIT[k]){INIT[k]();delete INIT[k]}
+ window.scrollTo({top:0});
 });
+document.querySelector(".tabs").addEventListener("keydown",e=>{const t=[...document.querySelectorAll(".tabs [data-t]")],i=t.indexOf(document.activeElement);if(i<0||!["ArrowRight","ArrowLeft"].includes(e.key))return;e.preventDefault();const n=t[(i+(e.key==="ArrowRight"?1:-1)+t.length)%t.length];n.focus();n.click()});
 </script>
 <script>
 /* ===== Pari taux : actualisation et réunions suivantes ===== */
@@ -408,11 +422,11 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
   const ys=[...new Set(live.map(yr))].sort();
   if(sel!=="all"&&!ys.includes(+sel))sel="all";
   const f=$("pty");
-  f.innerHTML='<option value="all">Toutes les années</option>'+ys.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+  const oh='<option value="all">Toutes les années</option>'+ys.map(y=>'<option value="'+y+'">'+y+'</option>').join("");if(f.dataset.k!==oh){f.innerHTML=oh;f.dataset.k=oh}
   f.value=sel;
   const ev=sel==="all"?live:live.filter(e=>yr(e)===+sel);
   if(!ev.length){out.innerHTML='<div class="card"><div class="sub">Aucune réunion à venir ouverte sur Polymarket pour le moment.</div></div>';st.textContent=stamp;return}
-  out.innerHTML=ev.map(card).join("");
+  {const h=ev.map(card).join("");if(out.dataset.k!==h){out.innerHTML=h;out.dataset.k=h}}
   st.textContent=ev.length+" réunion(s) affichée(s) sur "+live.length+" ouverte(s) · "+stamp;
  };
  const load=async()=>{
