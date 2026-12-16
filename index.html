@@ -123,6 +123,9 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
  #cb td:nth-child(6){grid-column:1/-1}
 }
 @media (max-width:380px){.tabs button{font-size:.62rem}.k strong{font-size:1rem}}
+/* Onglet Pari taux */
+@media (max-width:760px){.tabs{grid-template-columns:repeat(5,1fr)}}
+.pt{display:block;width:100%;height:300px;border:0;border-radius:12px}
 </style>
 </head>
 <body>
@@ -130,7 +133,7 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 <main>
 <header class="top"><div class="brand"><i></i><h1>NASDAQ 100 <span>TOP 8</span></h1></div><div class="clk"><span class="cb"><i class="d on"></i><em>Rabat</em><b id="c1"></b></span><span class="cb" title="Séance régulière, hors jours fériés"><i class="d" id="d3"></i><em>Londres</em><b id="c3"></b></span><span class="cb" title="Séance régulière, hors jours fériés"><i class="d" id="d2"></i><em>New York</em><b id="c2"></b></span></div></header>
 <div id="tape" class="w" style="height:78px;margin-top:10px"></div>
-<div class="tabs" role="tablist"><button data-t="ch" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg><span>Graphique</span></button><button data-t="va" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Variations</span></button><button data-t="mc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>8 valeurs</span></button><button data-t="cl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></button></div>
+<div class="tabs" role="tablist"><button data-t="ch" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg><span>Graphique</span></button><button data-t="va" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Variations</span></button><button data-t="mc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>8 valeurs</span></button><button data-t="cl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></button><button data-t="pt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Pari taux</span></button></div>
 
 <section id="t-ch">
   <div class="card">
@@ -170,6 +173,25 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
     <div class="sc"><table><thead><tr><th>Date</th><th>Ticker</th><th>Société</th><th>Publication</th><th>Échéance</th><th>Sources</th></tr></thead><tbody id="cb"></tbody></table></div>
     <p class="sub" style="margin-top:10px">Seule la prochaine date de chaque société est annoncée ou fournie par TradingView (parfois estimée) ; les suivantes sont des projections à +13 semaines, à confirmer sur le site officiel via les liens. Le bouton ✎ permet de corriger une date à la main (mémorisée sur cet appareil) et les estimations suivantes se recalent dessus.</p>
   </div>
+</section>
+
+<section id="t-pt" hidden>
+  <div class="card">
+    <div class="row"><div><b>Réunions à venir</b><div class="sub">Décisions de la Fed en 2027 : 27 janvier, 17 mars, 28 avril, 9 juin.</div></div><div><button class="b" id="ptu">Actualiser</button></div></div>
+    <div class="row"><input id="ptl" style="flex:1;min-width:0" placeholder="Lien d’un marché Polymarket" aria-label="Lien d’un marché Polymarket"><button class="b" id="pta">Ajouter</button></div>
+    <div class="sub" id="pts" aria-live="polite">Pour suivre une autre réunion, ouvrez l’issue voulue sur <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://polymarket.com/predictions/fed">Polymarket</a> et collez son lien.</div>
+  </div>
+  <div class="g">
+    <div class="card">
+      <div class="row"><div><b>Hausse de 25 pb : janvier 2027</b></div></div>
+      <iframe class="pt" loading="lazy" title="Hausse de 25 pb : janvier 2027 (Polymarket)" src="https://embed.polymarket.com/market.html?theme=dark&features=volume&market=will-the-fed-increase-interest-rates-by-25-bps-after-the-january-2027-meeting-20260729233815506"></iframe>
+    </div>
+    <div class="card">
+      <div class="row"><div><b>Taux inchangé : janvier 2027</b></div></div>
+      <iframe class="pt" loading="lazy" title="Taux inchangé : janvier 2027 (Polymarket)" src="https://embed.polymarket.com/market.html?theme=dark&features=volume&market=will-there-be-no-change-in-fed-interest-rates-after-the-january-2027-meeting-20260729233815505"></iframe>
+    </div>
+  </div>
+  <p class="sub">Cotes affichées par le widget Polymarket. Autres sources : <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a>, <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://kalshi.com/economics/fed-rate-odds">Kalshi</a>.</p>
 </section>
 
 </main>
@@ -318,6 +340,28 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=="t-"+k);
  if(INIT[k]){INIT[k]();delete INIT[k]}
 });
+</script>
+<script>
+/* ===== Pari taux : actualisation et réunions suivantes ===== */
+{
+ const box=document.querySelector("#t-pt .g"),base="https://embed.polymarket.com/market.html?theme=dark&features=volume&market=";
+ let L=[];try{const a=JSON.parse(LS.g("pt1"));if(Array.isArray(a))L=a.filter(x=>/^[a-z0-9-]+$/.test(x))}catch(e){}
+ const add=s=>{
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML='<div class="row"><div><b>Marché ajouté</b></div><div><button class="b">Retirer</button></div></div><iframe class="pt" loading="lazy" title="Marché Polymarket"></iframe>';
+  c.querySelector("iframe").src=base+s;
+  c.querySelector("button").onclick=()=>{L=L.filter(x=>x!==s);LS.s("pt1",JSON.stringify(L));c.remove()};
+  box.append(c)};
+ L.forEach(add);
+ $("pta").onclick=()=>{
+  const s=$("ptl").value.trim().split(/[?#]/)[0].replace(/\/+$/,"").split("/").pop();
+  if(!/^will-[a-z0-9-]+$/.test(s)){$("pts").textContent="Lien non reconnu : collez le lien d’une issue précise (il se termine par « will-… »).";return}
+  if(L.includes(s)){$("pts").textContent="Ce marché est déjà affiché.";return}
+  L.push(s);LS.s("pt1",JSON.stringify(L));add(s);$("ptl").value="";$("pts").textContent="Marché ajouté."};
+ $("ptu").onclick=()=>{
+  box.querySelectorAll("iframe").forEach(f=>f.src=f.getAttribute("src"));
+  $("pts").textContent="Rechargé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+"."};
+}
 </script>
 </body>
 </html>
