@@ -189,6 +189,7 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
     <div class="row"><input id="ptl" style="flex:1;min-width:0" placeholder="Lien d’un marché Polymarket" aria-label="Lien d’un marché Polymarket"><button class="b" id="pta">Ajouter</button></div>
     <div class="sub" id="pts" aria-live="polite">Pour suivre une autre réunion, ouvrez l’issue voulue sur <a style="color:var(--ac)" target="_blank" rel="noopener" href="https://polymarket.com/predictions/fed">Polymarket</a> et collez son lien.</div>
   </div>
+  <div class="row" style="margin:0 0 10px"><div class="sub">Réunions de la Fed détectées sur Polymarket</div><div><select id="pty" aria-label="Filtrer par année"><option value="all">Toutes les années</option></select></div></div>
   <div id="ptauto"><div class="card"><div class="sub">Chargement des marchés Polymarket…</div></div></div>
   <div class="sub" id="ptst" aria-live="polite"></div>
   <div class="g"></div>
@@ -375,8 +376,20 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
  const find=async()=>{
   const m=new Map();
   const add=a=>(a||[]).forEach(e=>{if(e&&isFed(e)&&!e.closed)m.set(e.id||e.slug,e)});
-  try{const d=await get(API+"/public-search?q="+encodeURIComponent("fed decision")+"&events_status=active&limit_per_type=50&keep_closed_markets=0");add(d.events)}catch(e){}
-  if(m.size<2){try{add(await get(API+"/events?active=true&closed=false&limit=100&tag_slug=fed"))}catch(e){}}
+  for(const q of ["fed decision","fed interest rate decision"]){
+   for(let pg=1;pg<=5;pg++){
+    try{
+     const d=await get(API+"/public-search?q="+encodeURIComponent(q)+"&events_status=active&limit_per_type=50&page="+pg+"&keep_closed_markets=0");
+     add(d.events);
+     if(!(d.pagination&&d.pagination.hasMore))break;
+    }catch(e){break}
+   }
+  }
+  if(m.size<2){
+   for(let off=0;off<300;off+=100){
+    try{const a=await get(API+"/events?active=true&closed=false&limit=100&offset="+off+"&tag_slug=fed");add(a);if(!a.length)break}catch(e){break}
+   }
+  }
   return [...m.values()];
  };
  const price=x=>{try{const p=typeof x.outcomePrices==="string"?JSON.parse(x.outcomePrices):x.outcomePrices;return parseFloat(p[0])}catch(e){return NaN}};
@@ -386,23 +399,40 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
   const rows=ms.map((x,i)=>'<div class="pm'+(i?'':' top')+'"><div class="t"><b>'+esc(x.n)+'</b><span>'+(x.p*100).toFixed(1)+' %</span></div><div class="bar"><i style="width:'+Math.max(1,x.p*100).toFixed(1)+'%"></i></div></div>').join("");
   return '<div class="card ptm"><div class="row"><div><b>'+esc(e.title)+'</b><div class="sub">Décision le '+esc(d)+' · volume '+vol(parseFloat(e.volume)||0)+'</div></div><div><a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(e.slug)+'">Voir ↗</a></div></div>'+rows+'</div>';
  };
- let busy=false;
+ let busy=false,cache=new Map(),stamp="";
+ const alive=e=>e.endDate&&Date.now()<new Date(e.endDate).getTime()+864e5;
+ const yr=e=>new Date(e.endDate).getUTCFullYear();
+ let sel=LS.g("pty")||"all";
+ const render=()=>{
+  const live=[...cache.values()].filter(alive).sort((a,b)=>new Date(a.endDate)-new Date(b.endDate));
+  const ys=[...new Set(live.map(yr))].sort();
+  if(sel!=="all"&&!ys.includes(+sel))sel="all";
+  const f=$("pty");
+  f.innerHTML='<option value="all">Toutes les années</option>'+ys.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+  f.value=sel;
+  const ev=sel==="all"?live:live.filter(e=>yr(e)===+sel);
+  if(!ev.length){out.innerHTML='<div class="card"><div class="sub">Aucune réunion à venir ouverte sur Polymarket pour le moment.</div></div>';st.textContent=stamp;return}
+  out.innerHTML=ev.map(card).join("");
+  st.textContent=ev.length+" réunion(s) affichée(s) sur "+live.length+" ouverte(s) · "+stamp;
+ };
  const load=async()=>{
   if(busy)return;busy=true;
   try{
-   const ev=(await find()).filter(e=>e.endDate&&new Date(e.endDate)>=new Date(Date.now()-864e5)).sort((a,b)=>new Date(a.endDate)-new Date(b.endDate));
+   const ev=await find();
    if(!ev.length)throw new Error("aucun marché trouvé");
-   out.innerHTML=ev.map(card).join("");
-   st.textContent=ev.length+" réunion(s) détectée(s) · mis à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+   ev.forEach(e=>cache.set(e.id||e.slug,e));
+   stamp="mis à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+   render();
   }catch(e){
    st.textContent="Détection automatique impossible ("+e.message+"). Utilisez l’ajout manuel par lien ci-dessus.";
    if(/Chargement/.test(out.textContent))out.innerHTML="";
   }
   busy=false;
  };
+ $("pty").addEventListener("change",e=>{sel=e.target.value;LS.s("pty",sel);render()});
  $("ptu").addEventListener("click",load);
  load();
- setInterval(()=>{if(!document.hidden&&!$("t-pt").hidden)load()},60000);
+ setInterval(()=>{if(document.hidden)return;if(!$("t-pt").hidden)load();else if(cache.size)render()},60000);
 }
 </script>
 </body>
