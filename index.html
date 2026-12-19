@@ -141,6 +141,33 @@ html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 .pm .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--bl),var(--ac))}
 .pm.top .t b,.pm.top .t span{color:var(--ac)}
 .ptm a{color:var(--ac)}
+
+/* Asymétrie (par réunion de la Fed) */
+.asyr{margin:14px 0 0;align-items:center}.asyr .asys{font:500 .74rem var(--mono);color:var(--ac)}
+.asyw{margin-top:12px;border-top:1px solid var(--ln);padding-top:12px}
+.at-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.at{font:inherit;font-size:.8rem;background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:6px 12px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.at:hover{color:var(--ink)}.at[aria-selected=true]{color:var(--on);background:var(--ac);border-color:var(--ac);font-weight:700}
+.ap{display:none}.ap.on{display:block}
+.ai{font-size:.82rem;color:var(--mu);margin:0 0 10px;line-height:1.5}.ai b{color:var(--ink)}
+.ack{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:.85rem;line-height:1.4}
+.ack:hover{border-color:rgba(255,255,255,.2)}
+.ack input{flex:0 0 auto;width:18px;height:18px;min-height:0!important;padding:0;margin:1px 0 0;accent-color:var(--ac)}
+.ack i{flex:0 0 auto;font:700 .62rem var(--mono);font-style:normal;padding:2px 6px;border-radius:5px;margin-top:2px}
+.ack i.h{color:var(--ac);background:rgba(46,230,166,.12)}.ack i.d{color:var(--dn);background:rgba(255,77,106,.12)}
+.ares{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;font-size:.85rem}
+.ares b{font-family:var(--mono)}.ares.h b{color:var(--ac)}.ares.d b{color:var(--dn)}
+.agr{display:grid;gap:6px;padding:7px 0;border-bottom:1px solid var(--ln);font:.82rem var(--mono);align-items:center}
+.agr>span:first-child{font-family:inherit;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.agr.hd{color:var(--mu);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase}
+.agr .bar{margin-top:3px;min-width:0}
+.agr .pos{color:var(--ac)}.agr .neg{color:var(--dn)}
+.av{margin-top:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;font-size:.88rem;line-height:1.5}
+.av.good{border-color:var(--ac);background:rgba(46,230,166,.08)}.av.bad{border-color:var(--dn);background:rgba(255,77,106,.08)}.av.warn{border-color:#c89b4a;background:rgba(200,155,74,.08)}
+.an{font-size:.76rem;color:var(--mu);margin-top:10px;line-height:1.5}
+.afl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.afl label{display:flex;flex-direction:column;gap:4px;font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.afl select,.afl input{width:100%;text-transform:none;letter-spacing:0;font-family:var(--mono)}
 </style>
 </head>
 <body>
@@ -380,6 +407,143 @@ document.querySelector(".tabs").addEventListener("keydown",e=>{const t=[...docum
 }
 </script>
 <script>
+/* ===== Asymétrie : un espace par réunion de la Fed (cotes Polymarket -> 3 confirmations -> mes probas -> espérance selon le RR) ===== */
+const ASY=(()=>{
+ // ASY_PURE_START
+ const OUT=[{l:"Baisse ≥ 50 pb",u:-1},{l:"Baisse 25 pb",u:-1},{l:"Maintien",u:0},{l:"Hausse 25 pb",u:1},{l:"Hausse ≥ 50 pb",u:1}],H=2;
+ const CONF=[
+  {id:"d",t:"1 · Données",h:"Confirmation 1 · Données (IPC / emploi)",s:"Coche ce qui est vrai pour les derniers chiffres par rapport au consensus.",it:[
+   ["IPC ou PCE core au-dessus du consensus (dernier print)",1],["Emploi (NFP, salaires) au-dessus du consensus",1],["Inflation en accélération sur les 2-3 derniers mois",1],
+   ["IPC ou PCE core sous le consensus",-1],["Emploi sous le consensus ou chômage en hausse",-1],["Désinflation sur les 2-3 derniers mois",-1]]},
+  {id:"s",t:"2 · Discours",h:"Confirmation 2 · Discours de la Fed",s:"Derniers discours, procès-verbaux (minutes) et communiqué.",it:[
+   ["Membres votants au ton ferme (l'inflation passe d'abord)",1],["Minutes : inquiétude sur l'inflation, taux « plus longtemps »",1],["Vocabulaire durci par rapport à la réunion précédente",1],
+   ["Membres votants au ton accommodant (l'emploi passe d'abord)",-1],["Minutes : marge évoquée pour assouplir",-1],["Vocabulaire adouci par rapport à la réunion précédente",-1]]},
+  {id:"r",t:"3 · Taux 2 ans",h:"Confirmation 3 · Taux 2 ans (US02Y)",s:"Lis la structure de l'US02Y sur les dernières semaines (symbole TradingView : US02Y).",it:[
+   ["Le 2 ans est en tendance haussière sur les dernières semaines",1],["Le 2 ans casse un haut de structure récent",1],["Le DXY confirme dans le même sens (haussier)",1],
+   ["Le 2 ans est en tendance baissière sur les dernières semaines",-1],["Le 2 ans casse un bas de structure récent",-1],["Le DXY confirme dans le même sens (baissier)",-1]]}];
+ const PAIRS={EURUSD:{n:"EURUSD",z:1e-4,u:"pips"},GBPUSD:{n:"GBPUSD",z:1e-4,u:"pips"},XAUUSD:{n:"XAUUSD (or)",z:.1,u:"pips (0,10 $)"},NAS100:{n:"Nasdaq 100",z:1,u:"points"}};
+ const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:NaN};
+ const f=(n,d)=>n===Infinity?"∞":!isFinite(n)?"—":n.toFixed(d).replace(".",",");
+ const fs=(n,d)=>(isFinite(n)&&n>0?"+":"")+f(n,d);
+ // libellé Polymarket -> cran de l'échelle (0 baisse ≥50, 1 baisse 25, 2 maintien, 3 hausse 25, 4 hausse ≥50), -1 si inconnu
+ const bucket=t=>{const l=String(t||"").toLowerCase(),n=parseInt((l.match(/(\d+)/)||[])[1],10);
+  if(/no change|unchanged|\bhold\b/.test(l))return 2;
+  if(/decreas|\bcut|lower/.test(l))return n>=50?0:1;
+  if(/increas|hike|raise/.test(l))return n>=50?4:3;
+  return -1};
+ const ladder=e=>{const p=[0,0,0,0,0],bad=[];
+  (e.markets||[]).filter(x=>x.active!==false&&!x.closed).forEach(x=>{
+   const nm=x.groupItemTitle||x.question||"?";let y;
+   try{const a=typeof x.outcomePrices==="string"?JSON.parse(x.outcomePrices):x.outcomePrices;y=parseFloat(a[0])}catch(_){y=NaN}
+   if(!isFinite(y))return;const k=bucket(nm);if(k<0)bad.push(nm);else p[k]+=y*100});
+  const s=p.reduce((a,b)=>a+b,0);return s>0?{p:p.map(v=>v/s*100),sum:s,bad}:null};
+ const scores=ck=>{let net=0;const list=CONF.map(c=>{let n=0;c.it.forEach((x,i)=>{if(((ck||{})[c.id]||[])[i])n+=x[1]});const v=n>0?1:n<0?-1:0;net+=v;return{id:c.id,v}});return{list,net}};
+ // chaque point de score fait glisser 5 points d'un cran vers hawkish/dovish (plafond 15), sur les seules issues pricées
+ const shift=(p,net)=>{const q=p.slice();if(!net)return{p:q,m:0};
+  const act=[];p.forEach((v,i)=>{if(v>0)act.push(i)});if(act.length<2)return{p:q,m:0};
+  const from=net>0?act.slice(0,-1):act.slice(1),tot=from.reduce((a,j)=>a+p[j],0),mv=Math.min(15,5*Math.abs(net),tot);
+  from.forEach(j=>{const pos=act.indexOf(j),to=act[net>0?pos+1:pos-1],g=mv*p[j]/tot;q[j]-=g;q[to]+=g});return{p:q,m:mv}};
+ const tiltOf=(s,net)=>s.tilt==="hawk"?1:s.tilt==="dove"?-1:s.tilt==="neutre"?0:net>0?1:net<0?-1:0;
+ const U=t=>OUT.map((o,i)=>i===H?t:o.u);
+ const trade=s=>{const e=num(s.entry),sl=num(s.sl),tp=num(s.tp);
+  if(!isFinite(e)||!isFinite(sl)||!isFinite(tp))return{ok:0,msg:"Renseigne l'entrée, le SL et le TP pour calculer le RR."};
+  const d=tp>e?1:-1;if(d>0?!(sl<e&&e<tp):!(tp<e&&e<sl))return{ok:0,msg:"Niveaux incohérents : un achat demande SL < entrée < TP, une vente demande TP < entrée < SL."};
+  const g=Math.abs(tp-e),l=Math.abs(e-sl);return{ok:1,d,g,l,rr:g/l}};
+ // Fed : un dollar haussier fait baisser EURUSD, GBPUSD, XAUUSD et le Nasdaq (sens -1)
+ const ev=(p,u,t,z)=>{let w=0,l=0,n=0;const res=p.map((x,i)=>{const r=-u[i]*t.d,k=r>0?"w":r<0?"l":"z";if(k==="w")w+=x/100;else if(k==="l")l+=x/100;else n+=x/100;return k});
+  return{w,l,z:n,res,evR:w*t.rr-l,evU:(w*t.g-l*t.l)/z,ratio:l>0?(w*t.g)/(l*t.l):(w>0?Infinity:0)}};
+ // le marché price la décision, pas le ton : son maintien est compté moitié hawkish, moitié dovish
+ const evM=(p,t,z)=>{const a=ev(p,U(1),t,z),b=ev(p,U(-1),t,z),w=(a.w+b.w)/2,l=(a.l+b.l)/2;
+  return{w,l,z:(a.z+b.z)/2,res:a.res,evR:w*t.rr-l,evU:(w*t.g-l*t.l)/z,ratio:l>0?(w*t.g)/(l*t.l):(w>0?Infinity:0)}};
+ const compute=(s,mk)=>{const sc=scores(s.ck),tilt=tiltOf(s,sc.net),u=U(tilt),pr=PAIRS[s.pair]||PAIRS.EURUSD,t=trade(s);
+  let mine=null,m=0;if(mk){const h=shift(mk.p,sc.net);mine=h.p;m=h.m}
+  return{sc,tilt,u,pr,t,mk,mine,m,ev:mk&&t.ok?{m:evM(mk.p,t,pr.z),me:ev(mine,u,t,pr.z)}:null}};
+ const verdict=c=>{
+  if(!c.mk)return{k:"",t:"Les cotes Polymarket de cette réunion ne sont pas disponibles pour l'instant."};
+  if(!c.t.ok)return{k:"",t:c.t.msg};
+  const gap=(c.ev.me.w-c.ev.m.w)*100,a=c.ev.me.evR,b=c.ev.m.evR;
+  if(a<=0)return{k:"bad",t:"Pas de trade : avec ta lecture, l'espérance est négative ("+fs(a,2)+" R). Le scénario visé est déjà trop pricé, ou le RR est trop faible pour sa probabilité."};
+  if(gap<=-10)return{k:"warn",t:"Espérance positive ("+fs(a,2)+" R) mais ta lecture est moins favorable que celle du marché ("+fs(gap,1)+" pts) : pas d'edge de probabilité, c'est le RR seul qui porte le trade."};
+  if(gap<10)return{k:"warn",t:"Espérance positive ("+fs(a,2)+" R) mais l'écart avec le marché n'est que de "+fs(gap,1)+" pts (< 10) : tu confirmes le marché, ce n'est pas un edge. Ne trade pas la décision elle-même, vise la réaction et le guidage."};
+  return{k:"good",t:"Asymétrie favorable : ton scénario de gain pèse "+fs(gap,1)+" pts de plus que dans le marché. L'espérance passe de "+fs(b,2)+" R (marché) à "+fs(a,2)+" R (toi)."}};
+ // ASY_PURE_END
+
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const key=e=>"asy:"+(e.slug||e.id);
+ const load=e=>{let s={};try{s=JSON.parse(LS.g(key(e)))||{}}catch(_){}
+  return Object.assign({ck:{d:[],s:[],r:[]},tilt:"auto",pair:"EURUSD",entry:"",sl:"",tp:""},s)};
+ const save=(e,s)=>LS.s(key(e),JSON.stringify(s));
+ const LBL={"1":"Hawkish","0":"Neutre","-1":"Dovish"};
+ const row=(cols,cells,cls)=>'<div class="agr '+(cls||"")+'" style="grid-template-columns:'+cols+'">'+cells.join("")+'</div>';
+
+ const mount=(slot,e)=>{
+  slot._e=e;slot._s=load(e);
+  const tabs=[["mkt","Marché"]].concat(CONF.map(c=>[c.id,c.t]),[["mine","Mes probas"],["asy","Asymétrie"]]);
+  slot.innerHTML='<div class="row asyr"><button class="b asyb" type="button" aria-expanded="false">Asymétrie</button><span class="asys"></span></div>'+
+  '<div class="asyw" hidden><div class="at-bar" role="tablist">'+tabs.map((t,i)=>'<button class="at" type="button" role="tab" data-a="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>').join("")+'</div>'+
+  '<div class="ap on" data-p="mkt"><p class="ai"><b>Ce que price le marché.</b> Cotes Polymarket de cette réunion, lues en direct. Le marché price <b>3 issues</b> : baisse, maintien, hausse, parfois découpées par ampleur. <b>Hawkish / dovish n\'est pas une 4<sup>e</sup> issue</b> : c\'est le ton du maintien, que Polymarket ne price pas ; il se règle dans « Mes probas ».</p><div class="amk"></div></div>'+
+  CONF.map(c=>'<div class="ap" data-p="'+c.id+'"><p class="ai"><b>'+c.h+'</b><br>'+c.s+'</p>'+c.it.map((x,i)=>'<label class="ack"><input type="checkbox" data-c="'+c.id+'" data-i="'+i+'"><i class="'+(x[1]>0?"h":"d")+'">'+(x[1]>0?"HAWK":"DOVE")+'</i><span>'+x[0]+'</span></label>').join("")+'<div class="ares" data-r="'+c.id+'"></div></div>').join("")+
+  '<div class="ap" data-p="mine"><p class="ai"><b>Tes probabilités.</b> Les 3 confirmations donnent un score net de -3 à +3. Chaque point fait glisser <b>5 points de probabilité d\'un cran</b> vers hawkish (ou dovish) sur l\'échelle baisse → maintien → hausse, plafond 15 points.</p><div class="asc"></div>'+
+   '<div class="afl" style="margin-top:12px"><label>Ton du maintien (guidage)<select data-k="tilt"><option value="auto">Auto : selon le score net</option><option value="hawk">Hawkish</option><option value="neutre">Neutre</option><option value="dove">Dovish</option></select></label></div><div class="amn"></div>'+
+   '<div class="an">Seuil de pertinence : en dessous de 10 points d\'écart avec le marché, c\'est du bruit, pas un edge.</div></div>'+
+  '<div class="ap" data-p="asy"><p class="ai"><b>Asymétrie = espérance de gain ÷ espérance de perte</b>, avec les probabilités du marché puis les tiennes. Donne l\'entrée, le SL et le TP (prix TradingView) : le RR et la direction s\'en déduisent.</p>'+
+   '<div class="afl"><label>Paire<select data-k="pair">'+Object.keys(PAIRS).map(k=>'<option value="'+k+'">'+PAIRS[k].n+'</option>').join("")+'</select></label>'+
+   ['entry:Entrée','sl:Stop loss','tp:Take profit'].map(x=>{const q=x.split(":");return '<label>'+q[1]+'<input type="text" inputmode="decimal" autocomplete="off" data-k="'+q[0]+'"></label>'}).join("")+'</div><div class="aou"></div></div></div>';
+  // état -> champs
+  const s=slot._s;
+  slot.querySelectorAll("[data-k]").forEach(i=>{i.value=s[i.dataset.k]||""});
+  slot.querySelectorAll("[data-c]").forEach(i=>{i.checked=!!((s.ck[i.dataset.c]||[])[+i.dataset.i])});
+  slot.querySelector(".asyb").onclick=()=>{const w=slot.querySelector(".asyw"),o=w.hidden;w.hidden=!o;slot.querySelector(".asyb").setAttribute("aria-expanded",o)};
+  slot.querySelector(".at-bar").onclick=ev=>{const b=ev.target.closest(".at");if(!b)return;
+   slot.querySelectorAll(".at").forEach(x=>x.setAttribute("aria-selected",x===b));
+   slot.querySelectorAll(".ap").forEach(p=>p.classList.toggle("on",p.dataset.p===b.dataset.a))};
+  const read=()=>{const s=slot._s;
+   slot.querySelectorAll("[data-k]").forEach(i=>{s[i.dataset.k]=i.value.trim()});
+   s.ck={d:[],s:[],r:[]};slot.querySelectorAll("[data-c]").forEach(i=>{s.ck[i.dataset.c][+i.dataset.i]=i.checked});
+   save(slot._e,s);refresh(slot)};
+  slot.addEventListener("input",read);slot.addEventListener("change",read);
+  refresh(slot)};
+ const update=(slot,e)=>{slot._e=e;refresh(slot)};
+
+ const refresh=slot=>{
+  const s=slot._s,mk=ladder(slot._e),c=compute(s,mk),q=sel=>slot.querySelector(sel);
+  // Marché
+  let h="";
+  if(!mk)h='<div class="sub">Cotes indisponibles pour cette réunion.</div>';
+  else{h=row("1.6fr 1fr",["<span>Issue</span>","<span>Polymarket</span>"],"hd")+OUT.map((o,i)=>mk.p[i]>0?row("1.6fr 1fr",["<span>"+o.l+"</span>","<span>"+f(mk.p[i],1)+" %</span>"]):"").join("");
+   h+='<div class="an">Total brut des cotes : '+f(mk.sum,1)+' %'+(Math.abs(mk.sum-100)>3?' (ramené à 100 % pour le calcul)':'')+'.'+(mk.bad.length?' Issues non reconnues, ignorées : '+esc(mk.bad.join(", "))+'.':'')+'</div>'}
+  q(".amk").innerHTML=h;
+  // confirmations
+  c.sc.list.forEach(r=>{const b=q('[data-r="'+r.id+'"]');b.className="ares "+(r.v>0?"h":r.v<0?"d":"");b.innerHTML='<span>Lecture de cette confirmation</span><b>'+LBL[r.v]+' ('+fs(r.v,0)+')</b>'});
+  // Mes probas
+  const nm={d:"Données",s:"Discours",r:"Taux 2 ans"};
+  q(".asc").innerHTML=row("1.4fr 1fr .6fr",["<span>Confirmation</span>","<span>Lecture</span>","<span>Score</span>"],"hd")+c.sc.list.map(r=>row("1.4fr 1fr .6fr",["<span>"+nm[r.id]+"</span>","<span>"+LBL[r.v]+"</span>","<span>"+fs(r.v,0)+"</span>"])).join("")+
+   row("1.4fr 1fr .6fr",["<span><b>Score net</b></span>","<span>"+(c.sc.net>0?"Hawkish":c.sc.net<0?"Dovish":"Neutre")+"</span>","<b>"+fs(c.sc.net,0)+"</b>"]);
+  let m="";
+  if(!c.mk)m='<div class="sub">Cotes indisponibles.</div>';
+  else{m=row("1.5fr 1fr 1fr .8fr",["<span>Issue</span>","<span>Marché</span>","<span>Toi</span>","<span>Écart</span>"],"hd")+OUT.map((o,i)=>{
+    const a=c.mk.p[i],b=c.mine[i],d=b-a;if(a<=0&&b<.05)return"";
+    return row("1.5fr 1fr 1fr .8fr",["<span>"+o.l+(i===H?' <small style="color:var(--mu)">('+(c.tilt>0?"hawkish":c.tilt<0?"dovish":"neutre")+')</small>':"")+"</span>",
+     "<span>"+f(a,1)+" %</span>",'<span>'+f(b,1)+' %<div class="bar"><i style="width:'+Math.max(1,Math.min(100,b)).toFixed(0)+'%"></i></div></span>',
+     '<span class="'+(d>.05?"pos":d<-.05?"neg":"")+'">'+fs(d,1)+"</span>"])}).join("")+
+   '<div class="an">'+(c.m>0?f(c.m,1)+" points déplacés d'un cran vers "+(c.sc.net>0?"hawkish":"dovish")+".":"Score net nul ou rien à déplacer : tes probabilités sont celles du marché.")+"</div>"}
+  q(".amn").innerHTML=m;
+  // Asymétrie
+  let o="";const v=verdict(c);
+  if(c.ev){const A=c.ev.m,B=c.ev.me,u=c.pr.u,K=(k,x,y)=>'<div class="k"><small>'+k+'</small><strong>'+x+'</strong><div class="sub">'+y+'</div></div>';
+   o='<div class="kp">'+K("direction · RR",(c.t.d>0?"Achat":"Vente")+" · 1:"+f(c.t.rr,2),f(c.t.g/c.pr.z,1)+" / "+f(c.t.l/c.pr.z,1)+" "+u)+
+    K("proba de gain",f(B.w*100,1)+" %","marché "+f(A.w*100,1)+" % · perte "+f(B.l*100,1)+" % · neutre "+f(B.z*100,1)+" %")+
+    K("espérance (R)",fs(B.evR,2)+" R","marché "+fs(A.evR,2)+" R")+K("espérance ("+u+")",fs(B.evU,1),"marché "+fs(A.evU,1))+
+    K("asymétrie gain ÷ perte",f(B.ratio,2),"marché "+f(A.ratio,2)+" · > 1 = favorable")+K("proba de gain requise",f(100/(1+c.t.rr),1)+" %","seuil si aucune issue neutre")+'</div>'+
+    row("1.4fr 1fr 1fr 1fr 1fr",["<span>Issue</span>","<span>Effet "+c.pr.n+"</span>","<span>Trade</span>","<span>Marché</span>","<span>Toi</span>"],"hd")+
+    OUT.map((x,i)=>{const r=B.res[i],mv=-c.u[i];return row("1.4fr 1fr 1fr 1fr 1fr",["<span>"+x.l+"</span>","<span>"+(mv>0?"monte":mv<0?"baisse":"neutre")+"</span>",'<span class="'+(r==="w"?"pos":r==="l"?"neg":"")+'">'+(r==="w"?"gain":r==="l"?"perte":"neutre")+"</span>","<span>"+f(c.mk.p[i],1)+" %</span>","<span>"+f(c.mine[i],1)+" %</span>"])}).join("")}
+  o+='<div class="av '+v.k+'">'+esc(v.t)+'</div><div class="an">Rappel de la méthode : les annonces de taux US sont à ne pas trader sur le moment. Attends la fin de la volatilité (au moins 1 h 30), puis cherche ton entrée sur la structure. L\'espérance en R compte 1 R = ta perte au SL. Le marché ne price pas le ton : pour lui, le maintien est compté moitié hawkish, moitié dovish ; pour toi, il suit ton ton du maintien (un maintien neutre n\'a ni gain ni perte).</div>';
+  q(".aou").innerHTML=o;
+  // résumé sur la carte
+  q(".asys").textContent=c.mk?"score net "+fs(c.sc.net,0)+(c.ev?" · "+c.pr.n+" · espérance marché "+fs(c.ev.m.evR,2)+" R → toi "+fs(c.ev.me.evR,2)+" R":""):""};
+ return{mount,update}})();
+</script>
+<script>
 /* ===== Pari taux : détection automatique des réunions (API publique Polymarket) ===== */
 {
  const API="https://gamma-api.polymarket.com",out=$("ptauto"),st=$("ptst");
@@ -411,7 +575,24 @@ document.querySelector(".tabs").addEventListener("keydown",e=>{const t=[...docum
   const ms=(e.markets||[]).filter(x=>x.active!==false&&!x.closed).map(x=>({n:x.groupItemTitle||x.question||"?",p:price(x),v:parseFloat(x.volume)||0})).filter(x=>isFinite(x.p)).sort((a,b)=>b.p-a.p);
   const d=e.endDate?new Date(e.endDate).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"";
   const rows=ms.map((x,i)=>'<div class="pm'+(i?'':' top')+'"><div class="t"><b>'+esc(x.n)+'</b><span>'+(x.p*100).toFixed(1)+' %</span></div><div class="bar"><i style="width:'+Math.max(1,x.p*100).toFixed(1)+'%"></i></div></div>').join("");
-  return '<div class="card ptm"><div class="row"><div><b>'+esc(e.title)+'</b><div class="sub">Décision le '+esc(d)+' · volume '+vol(parseFloat(e.volume)||0)+'</div></div><div><a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(e.slug)+'">Voir ↗</a></div></div>'+rows+'</div>';
+  const hd='<div class="row"><div><b>'+esc(e.title)+'</b><div class="sub">Décision le '+esc(d)+' · volume '+vol(parseFloat(e.volume)||0)+'</div></div><div><a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(e.slug)+'">Voir ↗</a></div></div>';return{hd,rows};
+ };
+ const sync=ev=>{
+  const keep=new Set();
+  ev.forEach((e,i)=>{
+   const k=String(e.slug||e.id);keep.add(k);
+   let el=[...out.children].find(c=>c.dataset.ev===k);const x=card(e);
+   if(!el){el=document.createElement("div");el.className="card ptm";el.dataset.ev=k;
+    el.innerHTML='<div class="pmh"></div><div class="pmr"></div><div class="asyslot"></div>';
+    el.querySelector(".pmh").innerHTML=x.hd;el.querySelector(".pmr").innerHTML=x.rows;
+    el.querySelector(".pmh").dataset.k=x.hd;el.querySelector(".pmr").dataset.k=x.rows;
+    ASY.mount(el.querySelector(".asyslot"),e)}
+   else{const a=el.querySelector(".pmh"),b=el.querySelector(".pmr");
+    if(a.dataset.k!==x.hd){a.innerHTML=x.hd;a.dataset.k=x.hd}
+    if(b.dataset.k!==x.rows){b.innerHTML=x.rows;b.dataset.k=x.rows}
+    ASY.update(el.querySelector(".asyslot"),e)}
+   if(out.children[i]!==el)out.insertBefore(el,out.children[i]||null)});
+  [...out.children].forEach(c=>{if(!keep.has(c.dataset.ev))c.remove()});
  };
  let busy=false,cache=new Map(),stamp="";
  const alive=e=>e.endDate&&Date.now()<new Date(e.endDate).getTime()+864e5;
@@ -426,7 +607,7 @@ document.querySelector(".tabs").addEventListener("keydown",e=>{const t=[...docum
   f.value=sel;
   const ev=sel==="all"?live:live.filter(e=>yr(e)===+sel);
   if(!ev.length){out.innerHTML='<div class="card"><div class="sub">Aucune réunion à venir ouverte sur Polymarket pour le moment.</div></div>';st.textContent=stamp;return}
-  {const h=ev.map(card).join("");if(out.dataset.k!==h){out.innerHTML=h;out.dataset.k=h}}
+  sync(ev);
   st.textContent=ev.length+" réunion(s) affichée(s) sur "+live.length+" ouverte(s) · "+stamp;
  };
  const load=async()=>{
